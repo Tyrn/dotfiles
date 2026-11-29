@@ -225,6 +225,7 @@ function aftu() {
 
 # Helps to revive MTP strangled by Plasma KDE apps.
 function kiok() {
+  mtpu
   killall -w kiod6
 }
 
