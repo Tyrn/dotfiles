@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=KonqPopupMenu/Plugin
+MimeType=all/all;
+Actions=ResetMTP;
+
+[Desktop Action ResetMTP]
+Name=🍁Reset MTP🍁
+Icon=view-refresh
+Exec=zsh -c 'source ~/.zkit/listin; kiok'
