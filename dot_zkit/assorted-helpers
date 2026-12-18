@@ -23,6 +23,7 @@ alias ff="fastfetch"
 alias fff="fastfetch -c all.jsonc"
 alias ac="printf '%s\n' ~/.arduino15/packages/*/hard*/*/*"
 alias acl="arduino-cli"
+alias lsvga='lspci -k | grep -A 2 -E "VGA|3D"'
 
 # Install cabal app locally
 function cabal-i() {
