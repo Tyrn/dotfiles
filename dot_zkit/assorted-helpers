@@ -143,7 +143,7 @@ function moji() {
   printf " <>%.0s" {1..12}
   echo ""
   printf "%s" "$spaces"
-  echo "|\u2764 \u26ac\u2b50 \U1f344 \U1f600 \U1f34a \u2728 \U1f340 \U1fabb \u274e \U1f981 \u26a0 \u26ac\U1f341|"
+  echo "|\u2764 \u26ac\u2b50 \U1f344 \U1f9ca \U1f34a \u2728 \U1f340 \U1fabb \u274e \U1f981 \u26a0 \u26ac\U1f341|"
   printf "%s" "$spaces"
   echo "|\U1f33d \U1f33e \U1f490 \U1f940 \U1f342 \U1f982 \U1f98b \U1f41e \U1f3f0 \U1f49b \U1f3b2 \U1f352|"
   printf "%s" "$spaces"
@@ -169,7 +169,7 @@ if command -v uvx >/dev/null 2>&1; then
     local pkg="$1"
     local out
     out=$(uvx pip index versions "$pkg" 2>/dev/null) || {
-      echo "pipver: failed to fetch $pkg" >&2
+      echo "No 🔸$pkg🔸 on pypi.org" >&2
       return 1
     }
     local versions
@@ -191,12 +191,12 @@ if command -v uvx >/dev/null 2>&1; then
     local pkg="$1"
     local out
     out=$(uvx pip index versions "$pkg" --index-url https://test.pypi.org/simple/ 2>/dev/null) || {
-      printf 'tpipver: failed to fetch %s\n' "$pkg" >&2
+      printf 'No 🔸%s🔸 on test.pypi.org\n' "$pkg" >&2
       return 1
     }
     local versions
     versions=$(printf '%s\n' "$out" | sed -n 's/^Available versions: //p')
-    printf 'Available 🔸%s🔸 versions: %s\n' "$pkg" "$versions"
+    printf 'Available 🔸%s🔸 versions (test.pypi.org): %s\n' "$pkg" "$versions"
   }
 
 fi
