@@ -151,6 +151,8 @@ function moji() {
   printf "%s" "$spaces"
   echo "|\u26f5 \U1f69c \u2717 \u26ac\u2714 \u26ac\U1fa89 \u274c \U1fa91 \u2614 \U1f337 \U1f3a9 \U1f393 \u26a1|"
   printf "%s" "$spaces"
+  echo "|\U1f412 \U1f435 \U130fb \u26ac\U1f426 \U1f427 \U1f985 \U13142 \u26ac\U1f9a5 \u264f \U1f53a \U1f53b \U1f4cd|"
+  printf "%s" "$spaces"
   printf "| \e[1mCheck\e[0m \e[3mslant\e[0m & \e[1mweight\e[0m: run \e[1m\e[3mfc-test\e[0m |\n"
 }
 
@@ -160,9 +162,45 @@ function findch() {
   fc-match -v :charset="$ch" | grep -E "family:|file:"
 }
 
-function pipver-col() { curl -s "https://pypi.org/rss/project/$1/releases.xml" | sed -n 's/\s*<title>\([^<]*\).*/\1/p'; }
-function pipver() { curl -s "https://pypi.org/rss/project/$1/releases.xml" | sed -n 's/\s*<title>\([^<]*\).*/ \1/p' | paste -sd,; }
-function tpipver() { curl -s "https://test.pypi.org/rss/project/$1/releases.xml" | sed -n 's/\s*<title>\([^<]*\).*/ \1/p' | paste -sd,; }
+# Fetch a PyPI RSS feed with a hard total timeout and a few retries.
+# Usage: _fetch_pypi_rss <url>
+function _fetch_pypi_rss() {
+  local url="$1"
+  local max_attempts=3
+  local attempt=0
+
+  while [ "$attempt" -lt "$max_attempts" ]; do
+    local output
+    output=$(curl -fsS --connect-timeout 5 --max-time 15 "$url" 2>/dev/null) && {
+      printf '%s\n' "$output"
+      return 0
+    }
+    attempt=$((attempt + 1))
+    [ "$attempt" -lt "$max_attempts" ] && sleep 1
+  done
+
+  return 1
+}
+
+# Column view: one release per line.
+function pipver-col() {
+  _fetch_pypi_rss "https://pypi.org/rss/project/$1/releases.xml" |
+    sed -n 's/\s*<title>\([^<]*\).*/\1/p'
+}
+
+# Comma-separated view of all releases.
+function pipver() {
+  _fetch_pypi_rss "https://pypi.org/rss/project/$1/releases.xml" |
+    sed -n 's/\s*<title>\([^<]*\).*/ \1/p' |
+    paste -sd,
+}
+
+# Same as pipver, but against test.pypi.org.
+function tpipver() {
+  _fetch_pypi_rss "https://test.pypi.org/rss/project/$1/releases.xml" |
+    sed -n 's/\s*<title>\([^<]*\).*/ \1/p' |
+    paste -sd,
+}
 
 # Fetches into the (empty) current directory a [package] from AUR,
 # along with its AUR dependencies, if any, builds it/them
