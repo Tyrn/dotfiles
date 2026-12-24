@@ -162,45 +162,44 @@ function findch() {
   fc-match -v :charset="$ch" | grep -E "family:|file:"
 }
 
-# Fetch a PyPI RSS feed with a hard total timeout and a few retries.
-# Usage: _fetch_pypi_rss <url>
-function _fetch_pypi_rss() {
-  local url="$1"
-  local max_attempts=3
-  local attempt=0
+if command -v uvx >/dev/null 2>&1; then
 
-  while [ "$attempt" -lt "$max_attempts" ]; do
-    local output
-    output=$(curl -fsS --connect-timeout 5 --max-time 15 "$url" 2>/dev/null) && {
-      printf '%s\n' "$output"
-      return 0
+  # Fetch available versions of a PyPI package via uvx/pip.
+  function pipver() {
+    local pkg="$1"
+    local out
+    out=$(uvx pip index versions "$pkg" 2>/dev/null) || {
+      echo "pipver: failed to fetch $pkg" >&2
+      return 1
     }
-    attempt=$((attempt + 1))
-    [ "$attempt" -lt "$max_attempts" ] && sleep 1
-  done
+    local versions
+    versions=$(printf '%s\n' "$out" | sed -n 's/^Available versions: //p')
+    printf 'Available 🔸%s🔸 versions: %s\n' "$pkg" "$versions"
+  }
 
-  return 1
-}
+  # Column view: one version per line.
+  function pipver-col() {
+    local pkg="$1"
+    uvx pip index versions "$pkg" 2>/dev/null |
+      sed -n 's/^Available versions: //p' |
+      tr ',' '\n' |
+      sed 's/^ //'
+  }
 
-# Column view: one release per line.
-function pipver-col() {
-  _fetch_pypi_rss "https://pypi.org/rss/project/$1/releases.xml" |
-    sed -n 's/\s*<title>\([^<]*\).*/\1/p'
-}
+  # Same as pipver, but against test.pypi.org.
+  function tpipver() {
+    local pkg="$1"
+    local out
+    out=$(uvx pip index versions "$pkg" --index-url https://test.pypi.org/simple/ 2>/dev/null) || {
+      printf 'tpipver: failed to fetch %s\n' "$pkg" >&2
+      return 1
+    }
+    local versions
+    versions=$(printf '%s\n' "$out" | sed -n 's/^Available versions: //p')
+    printf 'Available 🔸%s🔸 versions: %s\n' "$pkg" "$versions"
+  }
 
-# Comma-separated view of all releases.
-function pipver() {
-  _fetch_pypi_rss "https://pypi.org/rss/project/$1/releases.xml" |
-    sed -n 's/\s*<title>\([^<]*\).*/ \1/p' |
-    paste -sd,
-}
-
-# Same as pipver, but against test.pypi.org.
-function tpipver() {
-  _fetch_pypi_rss "https://test.pypi.org/rss/project/$1/releases.xml" |
-    sed -n 's/\s*<title>\([^<]*\).*/ \1/p' |
-    paste -sd,
-}
+fi
 
 # Fetches into the (empty) current directory a [package] from AUR,
 # along with its AUR dependencies, if any, builds it/them
