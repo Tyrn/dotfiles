@@ -14,7 +14,7 @@ mkdir myapp && cd myapp
 uv init
 
 # Add PySide6 (includes Qt Designer, uic, rcc)
-uv add PySide6
+uv add pyside6
 ```
 
 `uv add PySide6` installs the `pyside6-designer`, `pyside6-uic`, and `pyside6-rcc` tools into the project environment. Run them via `uv run`.
