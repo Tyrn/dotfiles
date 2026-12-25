@@ -164,40 +164,16 @@ function findch() {
 
 if command -v uvx >/dev/null 2>&1; then
 
-  # Fetch available versions of a PyPI package via uvx/pip.
-  function pipver() {
-    local pkg="$1"
-    local out
-    out=$(uvx pip index versions "$pkg" 2>/dev/null) || {
-      echo "No 🔸$pkg🔸 on pypi.org" >&2
-      return 1
-    }
-    local versions
-    versions=$(printf '%s\n' "$out" | sed -n 's/^Available versions: //p')
-    printf 'Available 🔸%s🔸 versions: %s\n' "$pkg" "$versions"
-  }
+  # ────────────────────────────────────────────────────────────────
+  # To get all the available versions of a Python package:
+  #     piv pytest
+  #     piv-col pathlib
+  #     tpiv my_preciouss
+  # ────────────────────────────────────────────────────────────────
 
-  # Column view: one version per line.
-  function pipver-col() {
-    local pkg="$1"
-    uvx pip index versions "$pkg" 2>/dev/null |
-      sed -n 's/^Available versions: //p' |
-      tr ',' '\n' |
-      sed 's/^ //'
-  }
-
-  # Same as pipver, but against test.pypi.org.
-  function tpipver() {
-    local pkg="$1"
-    local out
-    out=$(uvx pip index versions "$pkg" --index-url https://test.pypi.org/simple/ 2>/dev/null) || {
-      printf 'No 🔸%s🔸 on test.pypi.org\n' "$pkg" >&2
-      return 1
-    }
-    local versions
-    versions=$(printf '%s\n' "$out" | sed -n 's/^Available versions: //p')
-    printf 'Available 🔸%s🔸 versions (test.pypi.org): %s\n' "$pkg" "$versions"
-  }
+  alias piv='uvx pip index versions'
+  piv-col() { uvx pip index versions "$1" 2>/dev/null | sed -n 's/^Available versions: //p' | tr ',' '\n' | sed 's/^ //'; }
+  alias tpiv='uvx pip index versions --index-url https://test.pypi.org/simple'
 
 fi
 
