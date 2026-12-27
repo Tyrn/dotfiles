@@ -5,11 +5,6 @@ set -x
 
 # The script can be run securely multiple times.
 
-if [ ! "$(command -v zsh)" ]; then
-  echo "Zsh package missing"
-  exit 1
-fi
-
 rm -rf ~/.oh-my-zsh
 rm -rf ~/.oh-my-zsh-cache
 rm -rf ~/.antidote
@@ -19,6 +14,7 @@ rm -rf ~/.local/share/sheldon
 
 if command -v pacman >/dev/null 2>&1; then
 
+  yes | sudo pacman -S zsh
   yes | sudo pacman -S oh-my-posh
   yes | cargo binstall zsh-patina
 
