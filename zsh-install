@@ -17,12 +17,22 @@ rm -rf ~/.cache/antidote
 rm -rf ~/.cache/p10k*
 rm -rf ~/.local/share/sheldon
 
-yes | sudo pacman -S oh-my-posh
-#yes | cargo binstall sheldon
-yes | cargo binstall zsh-patina
+if command -v pacman >/dev/null 2>&1; then
 
-# shellcheck disable=SC2086
-git clone --depth=1 https://github.com/mattmc3/antidote.git ${ZDOTDIR:-$HOME}/.antidote
+  yes | sudo pacman -S oh-my-posh
+  yes | cargo binstall zsh-patina
+
+  if true; then
+    # shellcheck disable=SC2086
+    git clone --depth=1 https://github.com/mattmc3/antidote.git ${ZDOTDIR:-$HOME}/.antidote
+  else
+    yes | sudo pacman -S zsh-antidote
+  fi
+
+else
+  echo "pacman required"
+  exit 1
+fi
 
 ~/.local/share/chezmoi/fzf-install
 

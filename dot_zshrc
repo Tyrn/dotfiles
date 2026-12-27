@@ -4,7 +4,6 @@
 
 #autoload -Uz compinit
 #compinit
-#eval "$(sheldon source)"
 
 source ~/.antidote/antidote.zsh
 antidote load
